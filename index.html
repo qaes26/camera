@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أحلى قمر</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: radial-gradient(circle at center, #1a202c 0%, #000000 100%);
+            overflow-x: hidden;
+        }
+        
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, #eee, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 40px 70px, #fff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 50px 160px, #ddd, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 90px 40px, #fff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 130px 80px, #fff, rgba(0,0,0,0));
+            background-repeat: repeat;
+            background-size: 200px 200px;
+            animation: twinkle 5s infinite;
+            opacity: 0.5;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.5; }
+            50% { opacity: 0.8; }
+            100% { opacity: 0.5; }
+        }
+
+        .camera-feed {
+            transform: scaleX(-1); /* Mirror effect for selfie feel */
+            object-fit: cover;
+            border-radius: 20px;
+            box-shadow: 0 0 30px rgba(139, 92, 246, 0.3);
+        }
+
+        .heart-beat {
+            animation: beat 1.5s infinite;
+        }
+
+        @keyframes beat {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 1s ease-out forwards;
+            opacity: 0;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Custom glow for the button */
+        .glow-btn {
+            box-shadow: 0 0 15px #ec4899, 0 0 30px #ec4899;
+            transition: all 0.3s ease;
+        }
+        .glow-btn:hover {
+            box-shadow: 0 0 25px #ec4899, 0 0 50px #ec4899;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center text-white p-4 relative">
+
+    <!-- Background Stars -->
+    <div class="stars"></div>
+
+    <!-- Main Content Card -->
+    <div class="relative z-10 w-full max-w-md bg-white/10 backdrop-blur-md rounded-3xl p-6 border border-white/20 text-center shadow-2xl">
+        
+        <!-- Header -->
+        <div id="header-section" class="mb-6">
+            <div class="text-6xl mb-4 heart-beat">🌙</div>
+            <h1 class="text-2xl md:text-3xl font-bold mb-2 text-pink-300" id="main-title">
+                تعالو نصور القمر من فوق
+            </h1>
+            <p class="text-gray-300 text-sm md:text-base opacity-90">
+                في قمر واحد بس بالسماء... بس أنا شايف قمر ثاني.
+            </p>
+        </div>
+
+        <!-- Camera Area (Hidden Initially) -->
+        <div id="camera-container" class="hidden relative aspect-[3/4] w-full bg-black rounded-2xl overflow-hidden mb-6 border-2 border-pink-500/50">
+            <video id="video-feed" autoplay playsinline muted class="w-full h-full camera-feed"></video>
+            
+            <!-- Overlay Frame -->
+            <div class="absolute inset-0 border-4 border-white/20 rounded-2xl pointer-events-none"></div>
+            <div class="absolute top-4 right-4 w-2 h-2 bg-red-500 rounded-full animate-pulse shadow-[0_0_10px_red]"></div>
+            <div class="absolute bottom-4 left-0 right-0 text-center">
+                <span class="bg-black/50 px-3 py-1 rounded-full text-xs backdrop-blur-sm">Live Feed</span>
+            </div>
+        </div>
+
+        <!-- Reveal Text (Hidden Initially) -->
+        <div id="reveal-text" class="hidden mb-6">
+            <h2 class="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-purple-400 heart-beat" style="line-height: 1.5;">
+                أحلى بنت بالعالم<br>رهف ❤️
+            </h2>
+        </div>
+
+        <!-- Action Button -->
+        <button id="capture-btn" class="glow-btn bg-gradient-to-r from-pink-600 to-purple-600 text-white font-bold py-4 px-8 rounded-full w-full text-lg shadow-lg flex items-center justify-center gap-2">
+            <span>📷</span>
+            <span>اضغطي لتشوفي القمر</span>
+        </button>
+
+        <!-- Error Message -->
+        <p id="error-msg" class="hidden text-red-400 mt-4 text-sm bg-red-900/30 p-2 rounded">
+            الرجاء السماح بالوصول للكاميرا لنقدر نشوف القمر 😉
+        </p>
+
+    </div>
+
+    <!-- Footer Signature -->
+    <footer class="mt-8 text-gray-500 text-xs relative z-10 font-light tracking-wider">
+        من إعداد قيس جازي &copy; 2026
+    </footer>
+
+    <script>
+        const captureBtn = document.getElementById('capture-btn');
+        const cameraContainer = document.getElementById('camera-container');
+        const videoFeed = document.getElementById('video-feed');
+        const revealText = document.getElementById('reveal-text');
+        const mainTitle = document.getElementById('main-title');
+        const errorMsg = document.getElementById('error-msg');
+        const headerSection = document.getElementById('header-section');
+
+        captureBtn.addEventListener('click', async () => {
+            try {
+                // Hide button initially to show loading state or transition
+                captureBtn.innerHTML = '<span class="animate-spin">⏳</span> جاري البحث عن القمر...';
+                captureBtn.disabled = true;
+                captureBtn.classList.remove('glow-btn');
+                captureBtn.classList.add('opacity-75');
+
+                // Request Camera Access (User Facing)
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: "user" }, 
+                    audio: false 
+                });
+
+                // Success: Show video
+                videoFeed.srcObject = stream;
+                
+                // UI Transitions
+                setTimeout(() => {
+                    headerSection.classList.add('hidden'); // Hide the intro text
+                    cameraContainer.classList.remove('hidden'); // Show camera
+                    cameraContainer.classList.add('fade-in-up');
+                    
+                    // Change button to success message or hide it
+                    captureBtn.classList.add('hidden');
+
+                    // Show the reveal text after a slight delay for dramatic effect
+                    setTimeout(() => {
+                        revealText.classList.remove('hidden');
+                        revealText.classList.add('fade-in-up');
+                        
+                        // Optional: Create some confetti or hearts here
+                        createHearts();
+                    }, 1500);
+
+                }, 800);
+
+            } catch (err) {
+                console.error("Error accessing camera:", err);
+                captureBtn.innerHTML = '📷 حاولي مرة ثانية';
+                captureBtn.disabled = false;
+                errorMsg.classList.remove('hidden');
+            }
+        });
+
+        // Simple floating hearts animation logic
+        function createHearts() {
+            const container = document.body;
+            for (let i = 0; i < 15; i++) {
+                const heart = document.createElement('div');
+                heart.innerHTML = '❤️';
+                heart.style.position = 'fixed';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.top = '100vh';
+                heart.style.fontSize = (Math.random() * 20 + 20) + 'px';
+                heart.style.animation = `floatUp ${Math.random() * 3 + 2}s linear forwards`;
+                container.appendChild(heart);
+            }
+        }
+
+        // Add keyframes for hearts dynamically
+        const styleSheet = document.createElement("style");
+        styleSheet.innerText = `
+            @keyframes floatUp {
+                to { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(styleSheet);
+    </script>
+</body>
+</html>
+
